@@ -1,663 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "./lib/supabase";
 
-const teams = [
-  "ครัวเป็นหนึ่ง X มาโนชน้ำแข็ง",
-  "ตาลเตี้ยวอริเออร์",
-  "ส.ยิ่งเจริญ",
-  "สบิวบิ่ว x จ่าอาร์ตโดรนซิ่ง x ข้าวซอยจงเจริญ",
-  "น้องอภิ X ไดโจบุ X Super Hunter",
-  "สิงห์ Lotto",
-  "TF X นายหมีอาหารตามสั่ง",
-  "ห้างทองแม่สายใจ",
-  "กิตติคุณ X NG รีไฟแนนซ์ X ชาหน้าบ้าน",
-  "น้องดาริน X ณัฐติพล X นัททีฟาร์ม",
-  "น้องเจ้าขา",
-  "โหนดนราวิชญ์ x อ้วนพ่วงซิ่ง",
-  "รวมเพื่อน x น้องจิลจิล",
-  "กัมปง บังวัน كمڤوڠ بڠ وان"
-];
-
-const allMatches = [
-  {
-    "week": 1,
-    "a": 1,
-    "ga": 2,
-    "gb": 1,
-    "b": 14
-  },
-  {
-    "week": 1,
-    "a": 2,
-    "ga": 4,
-    "gb": 2,
-    "b": 13
-  },
-  {
-    "week": 1,
-    "a": 3,
-    "ga": 0,
-    "gb": 0,
-    "b": 12
-  },
-  {
-    "week": 1,
-    "a": 4,
-    "ga": 1,
-    "gb": 2,
-    "b": 11
-  },
-  {
-    "week": 1,
-    "a": 5,
-    "ga": 4,
-    "gb": 1,
-    "b": 10
-  },
-  {
-    "week": 1,
-    "a": 6,
-    "ga": 3,
-    "gb": 3,
-    "b": 9
-  },
-  {
-    "week": 1,
-    "a": 7,
-    "ga": 0,
-    "gb": 5,
-    "b": 8
-  },
-  {
-    "week": 2,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 13
-  },
-  {
-    "week": 2,
-    "a": 14,
-    "ga": null,
-    "gb": null,
-    "b": 12
-  },
-  {
-    "week": 2,
-    "a": 2,
-    "ga": null,
-    "gb": null,
-    "b": 11
-  },
-  {
-    "week": 2,
-    "a": 3,
-    "ga": null,
-    "gb": null,
-    "b": 10
-  },
-  {
-    "week": 2,
-    "a": 4,
-    "ga": null,
-    "gb": null,
-    "b": 9
-  },
-  {
-    "week": 2,
-    "a": 5,
-    "ga": null,
-    "gb": null,
-    "b": 8
-  },
-  {
-    "week": 2,
-    "a": 6,
-    "ga": null,
-    "gb": null,
-    "b": 7
-  },
-  {
-    "week": 3,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 12
-  },
-  {
-    "week": 3,
-    "a": 13,
-    "ga": null,
-    "gb": null,
-    "b": 11
-  },
-  {
-    "week": 3,
-    "a": 14,
-    "ga": null,
-    "gb": null,
-    "b": 10
-  },
-  {
-    "week": 3,
-    "a": 2,
-    "ga": null,
-    "gb": null,
-    "b": 9
-  },
-  {
-    "week": 3,
-    "a": 3,
-    "ga": null,
-    "gb": null,
-    "b": 8
-  },
-  {
-    "week": 3,
-    "a": 4,
-    "ga": null,
-    "gb": null,
-    "b": 7
-  },
-  {
-    "week": 3,
-    "a": 5,
-    "ga": null,
-    "gb": null,
-    "b": 6
-  },
-  {
-    "week": 4,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 11
-  },
-  {
-    "week": 4,
-    "a": 12,
-    "ga": null,
-    "gb": null,
-    "b": 10
-  },
-  {
-    "week": 4,
-    "a": 13,
-    "ga": null,
-    "gb": null,
-    "b": 9
-  },
-  {
-    "week": 4,
-    "a": 14,
-    "ga": null,
-    "gb": null,
-    "b": 8
-  },
-  {
-    "week": 4,
-    "a": 2,
-    "ga": null,
-    "gb": null,
-    "b": 7
-  },
-  {
-    "week": 4,
-    "a": 3,
-    "ga": null,
-    "gb": null,
-    "b": 6
-  },
-  {
-    "week": 4,
-    "a": 4,
-    "ga": null,
-    "gb": null,
-    "b": 5
-  },
-  {
-    "week": 5,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 10
-  },
-  {
-    "week": 5,
-    "a": 11,
-    "ga": null,
-    "gb": null,
-    "b": 9
-  },
-  {
-    "week": 5,
-    "a": 12,
-    "ga": null,
-    "gb": null,
-    "b": 8
-  },
-  {
-    "week": 5,
-    "a": 13,
-    "ga": null,
-    "gb": null,
-    "b": 7
-  },
-  {
-    "week": 5,
-    "a": 14,
-    "ga": null,
-    "gb": null,
-    "b": 6
-  },
-  {
-    "week": 5,
-    "a": 2,
-    "ga": null,
-    "gb": null,
-    "b": 5
-  },
-  {
-    "week": 5,
-    "a": 3,
-    "ga": null,
-    "gb": null,
-    "b": 4
-  },
-  {
-    "week": 6,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 9
-  },
-  {
-    "week": 6,
-    "a": 10,
-    "ga": null,
-    "gb": null,
-    "b": 8
-  },
-  {
-    "week": 6,
-    "a": 11,
-    "ga": null,
-    "gb": null,
-    "b": 7
-  },
-  {
-    "week": 6,
-    "a": 12,
-    "ga": null,
-    "gb": null,
-    "b": 6
-  },
-  {
-    "week": 6,
-    "a": 13,
-    "ga": null,
-    "gb": null,
-    "b": 5
-  },
-  {
-    "week": 6,
-    "a": 14,
-    "ga": null,
-    "gb": null,
-    "b": 4
-  },
-  {
-    "week": 6,
-    "a": 2,
-    "ga": null,
-    "gb": null,
-    "b": 3
-  },
-  {
-    "week": 7,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 8
-  },
-  {
-    "week": 7,
-    "a": 9,
-    "ga": null,
-    "gb": null,
-    "b": 7
-  },
-  {
-    "week": 7,
-    "a": 10,
-    "ga": null,
-    "gb": null,
-    "b": 6
-  },
-  {
-    "week": 7,
-    "a": 11,
-    "ga": null,
-    "gb": null,
-    "b": 5
-  },
-  {
-    "week": 7,
-    "a": 12,
-    "ga": null,
-    "gb": null,
-    "b": 4
-  },
-  {
-    "week": 7,
-    "a": 13,
-    "ga": null,
-    "gb": null,
-    "b": 3
-  },
-  {
-    "week": 7,
-    "a": 14,
-    "ga": null,
-    "gb": null,
-    "b": 2
-  },
-  {
-    "week": 8,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 7
-  },
-  {
-    "week": 8,
-    "a": 8,
-    "ga": null,
-    "gb": null,
-    "b": 6
-  },
-  {
-    "week": 8,
-    "a": 9,
-    "ga": null,
-    "gb": null,
-    "b": 5
-  },
-  {
-    "week": 8,
-    "a": 10,
-    "ga": null,
-    "gb": null,
-    "b": 4
-  },
-  {
-    "week": 8,
-    "a": 11,
-    "ga": null,
-    "gb": null,
-    "b": 3
-  },
-  {
-    "week": 8,
-    "a": 12,
-    "ga": null,
-    "gb": null,
-    "b": 2
-  },
-  {
-    "week": 8,
-    "a": 13,
-    "ga": null,
-    "gb": null,
-    "b": 14
-  },
-  {
-    "week": 9,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 6
-  },
-  {
-    "week": 9,
-    "a": 7,
-    "ga": null,
-    "gb": null,
-    "b": 5
-  },
-  {
-    "week": 9,
-    "a": 8,
-    "ga": null,
-    "gb": null,
-    "b": 4
-  },
-  {
-    "week": 9,
-    "a": 9,
-    "ga": null,
-    "gb": null,
-    "b": 3
-  },
-  {
-    "week": 9,
-    "a": 10,
-    "ga": null,
-    "gb": null,
-    "b": 2
-  },
-  {
-    "week": 9,
-    "a": 11,
-    "ga": null,
-    "gb": null,
-    "b": 14
-  },
-  {
-    "week": 9,
-    "a": 12,
-    "ga": null,
-    "gb": null,
-    "b": 13
-  },
-  {
-    "week": 10,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 5
-  },
-  {
-    "week": 10,
-    "a": 6,
-    "ga": null,
-    "gb": null,
-    "b": 4
-  },
-  {
-    "week": 10,
-    "a": 7,
-    "ga": null,
-    "gb": null,
-    "b": 3
-  },
-  {
-    "week": 10,
-    "a": 8,
-    "ga": null,
-    "gb": null,
-    "b": 2
-  },
-  {
-    "week": 10,
-    "a": 9,
-    "ga": null,
-    "gb": null,
-    "b": 14
-  },
-  {
-    "week": 10,
-    "a": 10,
-    "ga": null,
-    "gb": null,
-    "b": 13
-  },
-  {
-    "week": 10,
-    "a": 11,
-    "ga": null,
-    "gb": null,
-    "b": 12
-  },
-  {
-    "week": 11,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 4
-  },
-  {
-    "week": 11,
-    "a": 5,
-    "ga": null,
-    "gb": null,
-    "b": 3
-  },
-  {
-    "week": 11,
-    "a": 6,
-    "ga": null,
-    "gb": null,
-    "b": 2
-  },
-  {
-    "week": 11,
-    "a": 7,
-    "ga": null,
-    "gb": null,
-    "b": 14
-  },
-  {
-    "week": 11,
-    "a": 8,
-    "ga": null,
-    "gb": null,
-    "b": 13
-  },
-  {
-    "week": 11,
-    "a": 9,
-    "ga": null,
-    "gb": null,
-    "b": 12
-  },
-  {
-    "week": 11,
-    "a": 10,
-    "ga": null,
-    "gb": null,
-    "b": 11
-  },
-  {
-    "week": 12,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 3
-  },
-  {
-    "week": 12,
-    "a": 4,
-    "ga": null,
-    "gb": null,
-    "b": 2
-  },
-  {
-    "week": 12,
-    "a": 5,
-    "ga": null,
-    "gb": null,
-    "b": 14
-  },
-  {
-    "week": 12,
-    "a": 6,
-    "ga": null,
-    "gb": null,
-    "b": 13
-  },
-  {
-    "week": 12,
-    "a": 7,
-    "ga": null,
-    "gb": null,
-    "b": 12
-  },
-  {
-    "week": 12,
-    "a": 8,
-    "ga": null,
-    "gb": null,
-    "b": 11
-  },
-  {
-    "week": 12,
-    "a": 9,
-    "ga": null,
-    "gb": null,
-    "b": 10
-  },
-  {
-    "week": 13,
-    "a": 1,
-    "ga": null,
-    "gb": null,
-    "b": 2
-  },
-  {
-    "week": 13,
-    "a": 3,
-    "ga": null,
-    "gb": null,
-    "b": 14
-  },
-  {
-    "week": 13,
-    "a": 4,
-    "ga": null,
-    "gb": null,
-    "b": 13
-  },
-  {
-    "week": 13,
-    "a": 5,
-    "ga": null,
-    "gb": null,
-    "b": 12
-  },
-  {
-    "week": 13,
-    "a": 6,
-    "ga": null,
-    "gb": null,
-    "b": 11
-  },
-  {
-    "week": 13,
-    "a": 7,
-    "ga": null,
-    "gb": null,
-    "b": 10
-  },
-  {
-    "week": 13,
-    "a": 8,
-    "ga": null,
-    "gb": null,
-    "b": 9
-  }
-];
+type Team = {
+  id: number;
+  name: string;
+  logo_url: string | null;
+};
 
 type Match = {
   week: number;
@@ -667,65 +17,140 @@ type Match = {
   b: number;
 };
 
+type Standing = {
+  id: number;
+  name: string;
+  logo_url: string | null;
+  pl: number;
+  w: number;
+  d: number;
+  l: number;
+  gf: number;
+  ga: number;
+  gd: number;
+  pts: number;
+};
+
 export default function Home() {
   const [week, setWeek] = useState(1);
+  const [teamList, setTeamList] = useState<Team[]>([]);
+  const [matchList, setMatchList] = useState<Match[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dataMessage, setDataMessage] = useState("กำลังโหลดข้อมูลจาก Supabase...");
 
-  // คำนวณตารางคะแนนจากทุกคู่ที่มีการกรอกสกอร์แล้ว
-  const standings = useMemo(() => {
-    const stats = teams.map((name, index) => ({
-      id: index + 1,
-      name,
-      pl: 0,
-      w: 0,
-      d: 0,
-      l: 0,
-      gf: 0,
-      ga: 0,
-      pts: 0,
+  useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+
+    async function loadLeagueData() {
+      const [teamsResult, matchesResult] = await Promise.all([
+        supabase
+          .from("teams")
+          .select("id, name, logo_url")
+          .order("id", { ascending: true }),
+        supabase
+          .from("matches")
+          .select("matchday, home_team_id, away_team_id, home_score, away_score")
+          .order("matchday", { ascending: true })
+          .order("id", { ascending: true }),
+      ]);
+
+      if (!active) return;
+
+      if (teamsResult.error) {
+        console.error("โหลดทีมไม่สำเร็จ:", teamsResult.error.message);
+      } else {
+        setTeamList((teamsResult.data ?? []).map((team) => ({
+          id: Number(team.id),
+          name: String(team.name),
+          logo_url: team.logo_url ? String(team.logo_url) : null,
+        })));
+      }
+
+      if (matchesResult.error) {
+        console.error("โหลดการแข่งขันไม่สำเร็จ:", matchesResult.error.message);
+        setDataMessage("โหลดข้อมูลการแข่งขันไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ");
+      } else {
+        setMatchList((matchesResult.data ?? []).map((match) => ({
+          week: Number(match.matchday),
+          a: Number(match.home_team_id),
+          ga: match.home_score === null ? null : Number(match.home_score),
+          gb: match.away_score === null ? null : Number(match.away_score),
+          b: Number(match.away_team_id),
+        })));
+        setDataMessage("เชื่อมต่อ Supabase แล้ว · อัปเดตข้อมูลอัตโนมัติทุก 10 วินาที");
+      }
+
+      setLoading(false);
+    }
+
+    loadLeagueData().catch((error: unknown) => {
+      console.error("เกิดข้อผิดพลาดในการโหลดข้อมูล:", error);
+      if (active) {
+        setDataMessage("เกิดข้อผิดพลาดในการเชื่อมต่อ Supabase");
+        setLoading(false);
+      }
+    });
+
+    const timer = window.setInterval(() => {
+      loadLeagueData().catch((error: unknown) => {
+        console.error("รีเฟรชข้อมูลไม่สำเร็จ:", error);
+      });
+    }, 10000);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const standings = useMemo<Standing[]>(() => {
+    const stats: Standing[] = teamList.map((team) => ({
+      id: team.id,
+      name: team.name,
+      logo_url: team.logo_url,
+      pl: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0,
     }));
 
-    (allMatches as Match[]).forEach((match) => {
+    const byId = new Map(stats.map((team) => [team.id, team]));
+    matchList.forEach((match) => {
       if (match.ga === null || match.gb === null) return;
+      const home = byId.get(match.a);
+      const away = byId.get(match.b);
+      if (!home || !away) return;
 
-      const teamA = stats[match.a - 1];
-      const teamB = stats[match.b - 1];
-
-      teamA.pl += 1;
-      teamB.pl += 1;
-      teamA.gf += match.ga;
-      teamA.ga += match.gb;
-      teamB.gf += match.gb;
-      teamB.ga += match.ga;
+      home.pl += 1;
+      away.pl += 1;
+      home.gf += match.ga;
+      home.ga += match.gb;
+      away.gf += match.gb;
+      away.ga += match.ga;
 
       if (match.ga > match.gb) {
-        teamA.w += 1;
-        teamB.l += 1;
-        teamA.pts += 3;
+        home.w += 1; away.l += 1; home.pts += 3;
       } else if (match.ga < match.gb) {
-        teamB.w += 1;
-        teamA.l += 1;
-        teamB.pts += 3;
+        away.w += 1; home.l += 1; away.pts += 3;
       } else {
-        teamA.d += 1;
-        teamB.d += 1;
-        teamA.pts += 1;
-        teamB.pts += 1;
+        home.d += 1; away.d += 1; home.pts += 1; away.pts += 1;
       }
     });
 
     return stats
       .map((team) => ({ ...team, gd: team.gf - team.ga }))
       .sort((a, b) =>
-        b.pts - a.pts ||
-        b.gd - a.gd ||
-        b.gf - a.gf ||
-        a.id - b.id
+        b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.id - b.id
       );
-  }, []);
+  }, [teamList, matchList]);
 
-  const weekMatches = (allMatches as Match[]).filter(
-    (match) => match.week === week
+  const weekMatches = matchList.filter((match) => match.week === week);
+  const teamById = useMemo(
+    () => new Map(teamList.map((team) => [team.id, team])),
+    [teamList]
   );
+
+  function logoFor(teamId: number) {
+    return teamById.get(teamId)?.logo_url || `/logos/${teamId}.webp`;
+  }
 
   return (
     <main className="min-h-screen bg-[#07150f] text-white">
@@ -783,7 +208,7 @@ export default function Home() {
                   <td className="px-3 py-3">
                     <div className="flex min-w-[260px] items-center gap-3 font-semibold">
                       <img
-                        src={`/logos/${team.id}.webp`}
+                        src={logoFor(team.id)}
                         alt={team.name}
                         className="h-9 w-9 object-contain"
                       />
@@ -831,8 +256,8 @@ export default function Home() {
 
             <div className="space-y-3">
               {weekMatches.map((match, index) => {
-                const teamA = teams[match.a - 1];
-                const teamB = teams[match.b - 1];
+                const teamA = teamById.get(match.a)?.name ?? `ทีม ${match.a}`;
+                const teamB = teamById.get(match.b)?.name ?? `ทีม ${match.b}`;
                 const hasScore = match.ga !== null && match.gb !== null;
 
                 return (
@@ -845,7 +270,7 @@ export default function Home() {
                         {teamA}
                       </span>
                       <img
-                        src={`/logos/${match.a}.webp`}
+                        src={logoFor(match.a)}
                         alt={teamA}
                         className="h-9 w-9 shrink-0 object-contain md:h-11 md:w-11"
                       />
@@ -857,7 +282,7 @@ export default function Home() {
 
                     <div className="flex min-w-0 items-center gap-2">
                       <img
-                        src={`/logos/${match.b}.webp`}
+                        src={logoFor(match.b)}
                         alt={teamB}
                         className="h-9 w-9 shrink-0 object-contain md:h-11 md:w-11"
                       />
