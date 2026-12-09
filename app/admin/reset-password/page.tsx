@@ -1,16 +1,42 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/app/lib/supabase";
 
 export default function ResetPasswordPage() {
-  const supabase = createClient();
-
+  const [supabase] = useState(() => createClient());
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [validSession, setValidSession] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkSession() {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (!active) return;
+
+      if (error || !data.session) {
+        setMessage("ลิงก์รีเซ็ตรหัสผ่านไม่ถูกต้องหรือหมดอายุ กรุณาขอลิงก์ใหม่");
+        setValidSession(false);
+      } else {
+        setValidSession(true);
+      }
+
+      setChecking(false);
+    }
+
+    checkSession();
+
+    return () => {
+      active = false;
+    };
+  }, [supabase]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,9 +54,7 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.updateUser({
-      password,
-    });
+    const { error } = await supabase.auth.updateUser({ password });
 
     setLoading(false);
 
@@ -44,6 +68,14 @@ export default function ResetPasswordPage() {
     setTimeout(() => {
       window.location.href = "/admin";
     }, 1500);
+  }
+
+  if (checking) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-slate-950 p-6">
+        <p className="text-white">กำลังตรวจสอบลิงก์...</p>
+      </main>
+    );
   }
 
   return (
@@ -60,42 +92,48 @@ export default function ResetPasswordPage() {
           กรุณาตั้งรหัสผ่านใหม่สำหรับผู้ดูแลระบบ TOP SOCCER
         </p>
 
-        <label className="mb-2 block text-sm font-medium text-slate-700">
-          รหัสผ่านใหม่
-        </label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mb-4 w-full rounded-lg border border-slate-300 p-3 text-slate-900"
-          placeholder="อย่างน้อย 8 ตัวอักษร"
-          required
-          minLength={8}
-        />
+        {validSession ? (
+          <>
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              รหัสผ่านใหม่
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mb-4 w-full rounded-lg border border-slate-300 p-3 text-slate-900"
+              placeholder="อย่างน้อย 8 ตัวอักษร"
+              required
+              minLength={8}
+            />
 
-        <label className="mb-2 block text-sm font-medium text-slate-700">
-          ยืนยันรหัสผ่านใหม่
-        </label>
-        <input
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          className="mb-5 w-full rounded-lg border border-slate-300 p-3 text-slate-900"
-          placeholder="กรอกรหัสผ่านอีกครั้ง"
-          required
-        />
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              ยืนยันรหัสผ่านใหม่
+            </label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="mb-5 w-full rounded-lg border border-slate-300 p-3 text-slate-900"
+              placeholder="กรอกรหัสผ่านอีกครั้ง"
+              required
+            />
+          </>
+        ) : null}
 
         {message && (
           <p className="mb-4 text-sm text-blue-700">{message}</p>
         )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-50"
-        >
-          {loading ? "กำลังบันทึก..." : "บันทึกรหัสผ่านใหม่"}
-        </button>
+        {validSession && (
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-50"
+          >
+            {loading ? "กำลังบันทึก..." : "บันทึกรหัสผ่านใหม่"}
+          </button>
+        )}
       </form>
     </main>
   );
